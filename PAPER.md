@@ -1,64 +1,95 @@
-# A cofactor bound for a cubic congruence in base three
+# A valuation obstruction for a cubic congruence in base three
 
 Ranbaixin
 
-[Marco Ripà's question](https://mathoverflow.net/questions/516909) asks for restrictions on primes \(p\ge5\) satisfying
+Let \(p\ge5\) be prime with
 \[
-3^{p-1}\equiv1\pmod{p^3}. \tag{1}
+3^{p-1}\equiv1\pmod{p^3},\qquad d=\operatorname{ord}_p(3).
 \]
-We give an elementary restriction for orders \(d=\operatorname{ord}_p(3)=6e\), where \(e>1\) is odd. When \(e=3^k\) with \(k\ge2\), the bound is
+For every odd \(e\ge9\) we obtain the implication
 \[
-(3d+1)p^3\le 3^e+3^{(e+1)/2}+1. \tag{2}
+\boxed{d=6e\quad\Longrightarrow\quad 6v_3(p-1)<e.}
 \]
-The factor \(3d+1\) comes from a congruence on the entire cofactor. It may still contain \(p\). The existence of a prime satisfying (1) remains open here.
+Thus one can discard the entire class \(1\pmod{3^{\lceil e/6\rceil}}\) at these orders. The proof comes from an integer divisibility obstruction with variable step and uses no perfect-power theorem. The existence question of [Marco Ripà](https://mathoverflow.net/questions/516909) remains open here.
 
-## 1. A gap above one
+## 1. Two carries in an integer product
 
-Write \(e=2m+1\), \(x=3^m\) with \(m\ge1\), and take either \(r=x-1\) or \(r=x+1\). Set
+**Theorem 1.** Let \(W,H,t\) be positive integers with \(3W\mid H\), \(H\ge4\), \(t\ge2\). Set \(x=WH^2\) and take either \(r=x-1\) or \(r=x+1\). Then
 \[
-A_r=3xr+1=3^e\pm3^{(e+1)/2}+1.
-\]
-
-**Lemma 1.** Neither value of \(A_r\) is a cube.
-
-**Proof.** If \(A_r=y^3\), then \(y>1\) and \(y\equiv1\pmod3\). Write \(y=3u+1\). Since
-\[
-y^3-1=3(y-1)(3u^2+3u+1),
-\]
-we have \(x\mid y-1\). Now \(y\ge x+1\), yet
-\[
-A_r\le3x(x+1)+1=(x+1)^3-x^3<(x+1)^3.
-\]
-This proves the claim. The two expressions are differences of consecutive cubes, so the exponent-three case of Fermat's last theorem also suffices. The local proof uses only divisibility at 3. □
-
-**Lemma 2.** Let \(p\ge1\) be any integer. Assume \(A_r=p^3z\), \(3\mid c\), \(c\mid p-1\) and \(c\mid xr\), with \(c>0\). Then
-\[
-z\equiv1\pmod{3c},\qquad z\ge 3c+1.
+(1+tH)^3\nmid 3xr+1.
 \]
 
-**Proof.** We have \(3c\mid A_r-1\). The identity \(p^3-1=(p-1)(p^2+p+1)\) gives \(3c\mid p^3-1\). Thus \(z\equiv1\pmod{3c}\), and Lemma 1 excludes \(z=1\). □
-
-## 2. Selecting a factor
-
-**Theorem 3.** Suppose \(p\) is prime and satisfies (1), with exact order \(d=6(2m+1)\), \(m\ge1\). For every \(1\le j\le m\) with \(2\cdot3^j\mid p-1\), one of the two factors has the form
+**Proof.** Write \(H=3K\), so \(W\mid K\) and \(W\le K\). Suppose
 \[
-A_r=p^3z,\qquad z\equiv1\pmod{6\cdot3^j},\qquad z\ge6\cdot3^j+1.
+A=3xr+1=P^3 z,\qquad P=1+tH.
+\]
+Since \(P^3\equiv A\equiv1\pmod{3H}\), write \(z=1+3Hu\) with \(u\ge0\). Expanding the product and dividing by \(3H\) gives
+\[
+WHr=P^3u+t+Ht^2+HKt^3.
+\]
+Consequently \(u+t=HL\) with \(L\) a positive integer. Substitution gives
+\[
+P^3L=Wr+2t^2+8Kt^3+H^2t^4. \tag{1}
 \]
 
-**Proof.** By Fermat's theorem \(d\mid p-1\). Put \(h=(p-1)/d\). The geometric quotient of \(3^{p-1}-1\) by \(3^d-1\) is congruent to \(h\) modulo \(p\), where \(0<h<p\). Consequently \(p^3\mid3^d-1\). Use
+We claim that
 \[
-3^{6e}-1=(3^{3e}-1)(3^e+1)A_{x-1}A_{x+1}.
+3t^3 L<2W. \tag{2}
 \]
-The first two factors would force orders dividing \(3e\) or \(2e\). The last two differ by \(6x\), which is coprime to \(p\). Thus exactly one absorbs \(p^3\). Since \(r\) is even and \(3^j\mid x\), Lemma 2 applies with \(c=2\cdot3^j\). □
+Indeed \(A\le(3H+1)W^2H^3<H^6\). The first inequality follows from \(3WH^2+1\le W^2H^3\), since \(WH\ge4\). The second uses \(3H+1<4H\) and \(4W^2<H^2\). Thus \(t<H\), so \(u=HL-t\ge1\). Now \(z\ge3H+1\) gives \(t^3\le W^2\), in particular \(3t\le3W\le H\). Therefore
+\[
+z=1+3LH^2-3tH\ge 2LH^2.
+\]
+It follows that \(2t^3 LH^5 < A<4W^2H^4\). Using \(3W\le H\) proves (2).
 
-**Corollary 4.** If \(e=3^k\) with \(k\ge2\), then (2) holds.
+Equation (1) modulo \(W\) gives \(L\equiv 2t^2\pmod W\). Both positive quantities are less than \(W\) by (2) and \(t\ge2\). This forces the exact equality \(L=2t^2\). Substitution again gives
+\[
+Wr=10Kt^3+H^2(5t^4+2Ht^5).
+\]
+But \(Wr\equiv\pm W\pmod{H^2}\), while
+\[
+W<10Kt^3<H^2-W.
+\]
+Indeed \(10Kt^3+W<(20/3)K^2+K\le(23/3)K^2<9K^2\). This contradiction proves the theorem. □
 
-**Proof.** Induction gives \(2(k+1)+1\le3^k\). Thus \(j=k+1\) is allowed in Theorem 3, since \(2\cdot3^{k+1}=d\). Bound the selected factor by the larger one. □
+## 2. The two signed factors and the exact order
 
-## 3. Scope
+**Theorem 2.** Let \(e=2m+1\), \(m\ge4\), and \(p>1\) be an odd integer. If
+\[
+p^3\mid A_\pm=3^e\pm3^{(e+1)/2}+1
+\]
+for either sign, then \(6j<e\) for every nonnegative integer \(j\) such that \(3^j\mid p-1\).
 
-The factors in Theorem 3 multiply to \(\Phi_6(3^e)\). For \(e=3^k\), the identity \(\Phi_6(X^{3^k})=\Phi_{6\cdot3^k}(X)\) identifies this with the cyclotomic value at exact order \(d\). Both factors are coprime to \(d\). In this case every prime dividing either factor has order \(d\), giving the weaker estimate \(z\ge d+1\) directly from Lemma 1. The extra multiplier of three in (2) follows even when \(z\) has several prime factors.
+**Proof.** Put \(b=\lfloor m/3\rfloor+1=\lceil e/6\rceil\). Then \(2b\le m\) and \(m-2b+1\le b\). Thus \(H=3^b\), \(W=3^{m-2b}\) satisfy Theorem 1, with \(x=3^m\). If \(6j\ge e\) then \(p=1+tH\) with \(t\) positive and even. But \(A_\pm=3x(x\pm1)+1\), which contradicts Theorem 1. □
 
-For a general odd \(e\), smaller orders may occur. At \(e=7\), for example, the smaller full factor is \(2107=7\cdot301\). Removing the lower layer gives 301. Removing its common factor with 42 gives 43. Lemma 1 concerns 2107. It says nothing by itself about the cubeness of either quotient. The comparison theorems are the four statements in Sections 1 and 2, with the standard divisibility \(d\mid p-1\) an explicit Lean hypothesis. The cyclotomic interpretation in this section is explanatory.
+**Theorem 3.** Let \(p\) be prime with \(3^{p-1}\equiv1\pmod{p^3}\). Assume \(d=6e\) is the exact order of 3 modulo \(p\), \(d\mid p-1\), and \(e=2m+1\) with \(m\ge4\). Then \(6j<e\) whenever \(3^j\mid p-1\).
 
-Pace Nielsen's [answer about hyper-Wieferich primes](https://mathoverflow.net/questions/406297) considers an entire geometric quotient constrained to be a power of a single prime. In (1) other prime factors are unrestricted. S. Pineda Montoya's [Proposition 8.1](https://hexagonmath.org/pdf/2612.02751v1#page=36) concerns primitive parts at orders \(2^i r^b\) with \(r\ge7\) prime. The order in (2) has odd prime divisor 3. These comparisons give context. We make no claim of priority.
+**Proof.** The divisibility \(d\mid p-1\) follows from Fermat's theorem and is explicit in the formal statement. Write \(p-1=dh\). The geometric quotient of \(3^{p-1}-1\) by \(3^d-1\) is congruent to \(h\) modulo \(p\), with \(0<h<p\). Hence \(p^3\mid 3^d-1\). Use the standard identity
+\[
+3^{6e}-1=(3^{3e}-1)(3^e+1)A_- A_+.
+\]
+Exact order excludes divisibility by \(p\) of the first two factors, and \(p\ge7\) cannot divide the difference \(6\cdot3^m\) of the last two. Thus one signed factor absorbs \(p^3\). Apply Theorem 2. □
+
+## 3. Quantitative comparison and scope
+
+The [earlier cofactor estimate](https://github.com/Ranbaixin/base-three-cofactors/tree/cec26e65b951ad8ac14eabdedc84bd8995593340) gives, for \(1\le j\le m\), \(2\cdot3^j\mid p-1\),
+\[
+(6\cdot3^j+1)p^3\le A_+.
+\]
+Since \(p\ge 2\cdot3^j+1\), this size test alone gives \(4j<e\). Theorem 3 replaces 4 by 6, uniformly for odd \(e\ge9\). In terms of order it gives \(d>36v_3(p-1)\).
+
+To measure the difference before primality and order testing, take \(e=3^k\), \(k\ge3\), \(b=\lceil e/6\rceil\), \(H=3^b\). Then \(6e\mid2H\). Count integers \(p=1+2Ha\) with \(a\ge1\), \(3\nmid a\) that pass the earlier size test at their exact valuation \(b\). If \(N\) is the largest index satisfying
+\[
+(6H+1)(1+2HN)^3\le A_+,
+\]
+the count is \(N-\lfloor N/3\rfloor\). Since \(e=6b-3\), this count grows on the scale \(H^{2/3}\). Theorem 3 eliminates the entire list from consideration for the stated congruence and order. Indeed, each integer on the list has valuation b, and 6b exceeds e. For the scale estimate, taking cube roots in the displayed inequality gives N of order H^(2/3), since 3^e = H^6/27.
+
+| \(e\) | \(b\) | \(N\) | Integers passing the previous tests above |
+|---|---|---|---|
+| 27 | 5 | 3 | 2 |
+| 81 | 14 | 2,603 | 1,736 |
+| 243 | 41 | 1,008,740,122,462 | 672,493,414,975 |
+
+These are counts of integers after two preliminary tests, divisibility of \(p-1\) by \(6e\) and the size inequality. They give no estimate of the number of primes of exact order \(6e\), or of the running time of other methods. In particular the result leaves all smaller valuations open except where another obstruction applies. The table and asymptotic comparison are elementary consequences outside the three formal targets.
+
+The earlier proof used noncubeness of the two full factors. Only the elementary lifting, descent and order-selection steps are reused here. [Nielsen's discussion](https://mathoverflow.net/questions/406297) treats a prime-power condition on an entire geometric quotient. Theorem 1 allows arbitrary further factors in the quotient. No claim of priority is made.

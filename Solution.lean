@@ -8,47 +8,15 @@ public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Int.ModEq
 
 /-!
-# Cofactors of the base-three Aurifeuillean factors
+# A progression obstruction for cubes dividing base-three Aurifeuillean factors
 
-A local calculation at 3 gives a strengthened restriction for the congruence
-in MathOverflow 516909 when the multiplicative order is six times an odd integer.
-For order 6·3^k, k ≥ 2, the cofactor is at least three times the order plus one.
-No claim about existence of such primes is made.
+The argument uses the first two carries of an integral factorization.
+The order application gives a strict upper bound on v₃(p−1).
 -/
 
 @[expose] public section
 
 namespace SplitThree
-
-/-- Any cube in the residue class 1 modulo 3^(m+1) has root 1 modulo 3^m. -/
-theorem cube_root {y m : ℕ} (hy : 1 ≤ y) (hc : 3 * 3^m ∣ y^3-1) :
-    3^m ∣ y-1 := by
-  have h3 : 3 ∣ y^3 - 1 := dvd_trans (dvd_mul_right 3 _) hc
-  have hc3 : y^3 % 3 = 1 := ((Nat.modEq_iff_dvd' (Nat.one_le_pow 3 y hy)).mpr h3).symm
-  rw [Nat.pow_mod] at hc3
-  have h1 : y % 3 = 1 := by
-    rcases (show y % 3 = 0 ∨ y % 3 = 1 ∨ y % 3 = 2 by omega) with h|h|h <;>
-      simp [h] at hc3 ⊢
-  obtain ⟨u, rfl⟩ : ∃ u : ℕ, y = 3*u+1 := ⟨y/3, by omega⟩
-  rw [show (3*u+1)^3 = 3*(3*u*(3*u^2+3*u+1))+1 by ring, Nat.add_sub_cancel] at hc
-  have hcop : Nat.Coprime 3 (3*u^2+3*u+1) :=
-    Nat.prime_three.coprime_iff_not_dvd.mpr (by omega)
-  simpa using (hcop.pow_left m).dvd_of_dvd_mul_right
-    (Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 3) hc)
-
-/-- Both factors 3x(x±1)+1 with x a positive power of 3 avoid all cubes. -/
-theorem no_cube {x r m : ℕ} (hx : x = 3^m) (hx3 : 3 ≤ x)
-    (hr : r+1=x ∨ r=x+1) (y : ℕ) : 3*x*r+1 ≠ y^3 := by
-  intro he
-  have hy : 1 < y := by
-    by_contra! hle
-    nlinarith [Nat.pow_le_pow_left hle 3, show 2 ≤ r by omega]
-  have hdiv : 3 * 3^m ∣ y^3-1 := by rw [← he, Nat.add_sub_cancel, ← hx]; exact dvd_mul_right _ _
-  have hxy : x+1 ≤ y := by
-    have := Nat.le_of_dvd (by omega : 0 < y-1) (cube_root hy.le hdiv)
-    omega
-  nlinarith [Nat.pow_le_pow_left hxy 3,
-    Nat.mul_le_mul_left (3*x) (by omega : r ≤ x+1), show 0 < x^3 by positivity]
 
 /-- The cube of 1 modulo d is 1 modulo 3d whenever d is a multiple of 3. -/
 theorem cube_lift {p d : ℕ} (hp : 1 ≤ p) (hd : d ∣ p-1) (hd3 : 3 ∣ d) :
@@ -59,24 +27,6 @@ theorem cube_lift {p d : ℕ} (hp : 1 ≤ p) (hd : d ∣ p-1) (hd3 : 3 ∣ d) :
     ⟨k * (3*(u*k)^2 + 3*u*k + 1), by
       rw [show p = d*k+1 by omega, hu, Nat.sub_eq_iff_eq_add (Nat.one_le_pow 3 _ (by omega))]
       ring⟩).symm
-
-/-- Every residual factor is 1 modulo 3d and greater than 1. -/
-theorem residual {x r m p d z : ℕ} (hx : x = 3^m) (hx3 : 3 ≤ x)
-    (hr : r+1=x ∨ r=x+1) (hp : 1 ≤ p) (hd : d ∣ p-1)
-    (hd3 : 3 ∣ d) (hdx : d ∣ x*r) (hz : 3*x*r+1 = p^3*z) :
-    z ≡ 1 [MOD 3*d] ∧ 3*d+1 ≤ z := by
-  have hb : 1 ≡ 3*x*r+1 [MOD 3*d] :=
-    (Nat.modEq_iff_dvd' (by omega)).mpr
-      (by simpa [mul_assoc] using Nat.mul_dvd_mul_left 3 hdx)
-  have hz1 : 1 ≡ z [MOD 3*d] := by
-    simpa using hb.trans (show 3*x*r+1 ≡ 1*z [MOD 3*d] from
-      hz.symm ▸ (cube_lift hp hd hd3).mul_right z)
-  have hzgt : 1 < z := by
-    rcases (show z = 0 ∨ z = 1 ∨ 1 < z by omega) with h|h|h
-    · simp [h] at hz
-    · exact False.elim (no_cube hx hx3 hr p (by simpa [h] using hz))
-    · exact h
-  exact ⟨hz1.symm, by simpa [add_comm] using hz1.add_le_of_lt hzgt⟩
 
 private theorem geom {y p : ℕ} (hy : 1 ≤ y) (hm : y ≡ 1 [MOD p]) (k : ℕ) :
     ∃ z, y^k = (y-1)*z + 1 ∧ z ≡ k [MOD p] := by
@@ -148,54 +98,195 @@ theorem select {p e x m : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
       (by rwa [mul_comm])⟩)
     (fun hminus => ⟨x+1, Or.inr rfl, cancel hp hminus hh⟩)
 
-private theorem odd_three (m : ℕ) : 3^m % 2 = 1 := by
-  simpa [Nat.ModEq] using (show 3 ≡ 1 [MOD 2] by decide).pow m
+private theorem carry {W H K t r u : ℕ}
+    (hH : H = 3*K) (hh : 0 < H)
+    (he : 3*(W*H^2)*r+1 = (1+t*H)^3*(1+3*H*u)) :
+    ∃ L : ℕ, L*H = u+t ∧
+      (1+t*H)^3*L = W*r+2*t^2+8*K*t^3+H^2*t^4 := by
+  have ha : W*H*r = (1+t*H)^3*u+t+H*t^2+H*K*t^3 := by
+    apply Nat.eq_of_mul_eq_mul_left (show 0 < 3*H by positivity)
+    rw [hH] at he ⊢
+    linarith only [he]
+  have hdiv : H ∣ u+t := by
+    suffices h : H ∣ u+t+H*((3*t+3*t^2*H+t^3*H^2)*u+t^2+K*t^3) from
+      (Nat.dvd_add_iff_left (dvd_mul_right _ _)).mpr h
+    exact ⟨W*r, by linarith only [ha]⟩
+  obtain ⟨L,hL⟩ := hdiv
+  refine ⟨L, by rw [mul_comm, hL], ?_⟩
+  apply Nat.eq_of_mul_eq_mul_left hh
+  rw [hH] at hL ha ⊢
+  linarith only [ha, congrArg (fun x => (1+t*(3*K))^3*x) hL]
 
-/-- Congruence and size of the cofactor for any odd e=2m+1 greater than 1.
-The full split factor is used here, including any contributions of smaller orders. -/
-theorem cofactor {p m j : ℕ} (hp : p.Prime) (hm : 0 < m)
+private theorem small_carry {W H t r u L : ℕ}
+    (hW : 0 < W) (h : 3*W ≤ H) (hh4 : 4 ≤ H) (ht : 2 ≤ t)
+    (hr : r ≤ W*H^2+1) (hl : L*H = u+t)
+    (he : 3*(W*H^2)*r+1 = (1+t*H)^3*(1+3*H*u)) :
+    0 < L ∧ 3*t^3*L < 2*W := by
+  have hh : 3 ≤ H := by omega
+  have hL : 0 < L := Nat.pos_of_mul_pos_right (by omega : 0 < L*H)
+  have hb : (1+t*H)^3*(1+3*H*u) ≤ (3*H+1)*(W^2*H^3) := by
+    rw [← he]
+    have h1 : 4 ≤ W*H := by nlinarith
+    have h2 : 1 ≤ W*H^2 := by exact Nat.succ_le_of_lt (by positivity)
+    nlinarith only [Nat.mul_le_mul_left (3*(W*H^2)) hr,
+      Nat.mul_le_mul_left (W*H^2) h1, h2]
+  have hu : 1 ≤ u := by
+    have hh1 : 3*H+1 < 4*H := by omega
+    have hh2 : 4*W^2 < H^2 := by nlinarith only [Nat.pow_le_pow_left h 2,hW]
+    have hh3 : (t*H)^3 < (H*H)^3 := by
+      have hn := Nat.mul_le_mul (Nat.pow_le_pow_left (show t*H ≤ 1+t*H by omega) 3)
+        (show 1 ≤ 1+3*H*u by omega)
+      linarith only [hn,hb,Nat.mul_lt_mul_of_pos_right hh1 (show 0 < W^2*H^3 by positivity),
+        Nat.mul_lt_mul_of_pos_right hh2 (show 0 < H^4 by positivity)]
+    have hth : t < H := by
+      by_contra! ht0
+      exact hh3.not_ge (Nat.pow_le_pow_left (Nat.mul_le_mul_right H ht0) 3)
+    have hg : H ≤ L*H := by nlinarith
+    omega
+  have ht3 : t^3 ≤ W^2 := by
+    apply Nat.le_of_mul_le_mul_right _ (show 0 < H^3*(3*H+1) by positivity)
+    have hn := Nat.mul_le_mul (Nat.pow_le_pow_left (show t*H ≤ 1+t*H by omega) 3)
+      (show 3*H+1 ≤ 1+3*H*u by nlinarith)
+    linarith only [hn,hb]
+  have htw : t ≤ W := by
+    nlinarith [show t^2 ≤ t^3 by nlinarith [Nat.zero_le (t^2)]]
+  have hz : 2*L*H^2 ≤ 1+3*H*u := by
+    have hg : H ≤ L*H := by nlinarith
+    nlinarith [Nat.mul_le_mul_left H (show 2*(L*H) ≤ 3*u by omega)]
+  have hb' : 2*t^3*L*H^5 < 4*W^2*H^4 := by
+    have hn := Nat.mul_le_mul (Nat.pow_le_pow_left (show t*H ≤ 1+t*H by omega) 3) hz
+    have hg : 3*H+1 < 4*H := by omega
+    linarith only [hn,hb,Nat.mul_lt_mul_of_pos_right hg (show 0 < W^2*H^3 by positivity)]
+  suffices hn : 3*t^3*L*(2*W*H^4) < 2*W*(2*W*H^4) from
+    ⟨hL, Nat.lt_of_mul_lt_mul_right hn⟩
+  linarith only [hb',Nat.mul_le_mul_left (2*t^3*L*H^4) h]
+
+private theorem forbidden_carry {W H K t r L : ℕ}
+    (hW : 0 < W) (hH : H=3*K) (hWK : W ∣ K) (hK : W ≤ K)
+    (ht : 2 ≤ t) (hr : r+1=W*H^2 ∨ r=W*H^2+1)
+    (hL : 0 < L) (hb : 3*t^3*L < 2*W)
+    (he : (1+t*H)^3*L = W*r+2*t^2+8*K*t^3+H^2*t^4) : False := by
+  have h3 : 3*t^3 < 2*W := by
+    have hh := Nat.mul_le_mul_left (3*t^3) (show 1 ≤ L by omega)
+    omega
+  have h2 : 2*t^2 < W := by
+    linarith only [h3,Nat.mul_le_mul_left (t^2) ht, hW]
+  have hl : L < W := by
+    have hn := Nat.mul_le_mul_right L (Nat.pow_le_pow_left ht 3)
+    linarith only [hb,hn,hW]
+  have hmK := Nat.modEq_zero_iff_dvd.mpr hWK
+  have hmH : H ≡ 0 [MOD W] := by simpa [hH] using hmK.mul_left 3
+  have hm1 : 1+t*H ≡ 1 [MOD W] := by simpa using (hmH.mul_left t).add_left 1
+  have hm2 : W*r ≡ 0 [MOD W] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)
+  have hEq : L = 2*t^2 := by
+    apply Nat.ModEq.eq_of_lt_of_lt _ hl h2
+    have hleft : (1+t*H)^3*L ≡ L [MOD W] := by simpa using (hm1.pow 3).mul_right L
+    apply hleft.symm.trans
+    rw [he]
+    simpa using (((hm2.add_right (2*t^2)).add ((hmK.mul_left 8).mul_right (t^3))).add
+      ((hmH.pow 2).mul_right (t^4)))
+  rw [hEq,hH] at he
+  have hExact : W*r = 10*K*t^3 + H^2*(5*t^4+2*H*t^5) := by
+    rw [hH]
+    linarith only [he]
+  have hhi : 10*K*t^3 + W < H^2 := by
+    rw [hH]
+    nlinarith only [Nat.mul_lt_mul_of_pos_left h3 (by omega : 0 < K),
+      Nat.mul_le_mul_left K hK, hK, hW, show 1 ≤ K by omega]
+  have hlo : W < 10*K*t^3 := by
+    linarith only [Nat.mul_le_mul_left K (Nat.pow_le_pow_left ht 3),hK,hW]
+  have hm : W*r ≡ 10*K*t^3 [MOD H^2] := by
+    rw [hExact]
+    exact Nat.add_modEq_left_iff.mpr (dvd_mul_right _ _)
+  have hw : W*(W*H^2) ≡ 0 [MOD H^2] :=
+    Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_right (dvd_mul_left _ _) _)
+  rcases hr with hr|hr
+  · have hh : 10*K*t^3 + W ≡ 0 [MOD H^2] := by
+      apply (hm.symm.add_right W).trans
+      rw [← Nat.mul_succ, Nat.succ_eq_add_one, hr]
+      exact hw
+    have := hh.eq_of_lt_of_lt hhi (by omega)
+    omega
+  · have hh : 10*K*t^3 ≡ W [MOD H^2] := by
+      apply hm.symm.trans
+      rw [hr, Nat.mul_succ]
+      simpa using hw.add_right W
+    have := hh.eq_of_lt_of_lt (by omega) (by omega)
+    omega
+
+/-- A two-sided obstruction for an entire arithmetic progression.
+Neither the putative cube divisor's root nor the step H need be prime. -/
+theorem forbidden_progression {W H t r : ℕ}
+    (hW : 0 < W) (hH : 4 ≤ H) (hd : 3*W ∣ H)
+    (ht : 2 ≤ t) (hr : r+1=W*H^2 ∨ r=W*H^2+1) :
+    ¬ (1+t*H)^3 ∣ 3*(W*H^2)*r+1 := by
+  rintro ⟨z,hz⟩
+  have hz1 : 1 ≤ z := by
+    by_contra! h
+    rw [show z=0 by omega,mul_zero] at hz
+    omega
+  have hp : (1+t*H)^3 ≡ 1 [MOD 3*H] :=
+    cube_lift (by omega) (by rw [Nat.add_sub_cancel_left]; exact dvd_mul_left _ _)
+      (dvd_trans (dvd_mul_right 3 W) hd)
+  have hm : 1 ≡ z [MOD 3*H] := by
+    have hh : 1 ≡ 3*(W*H^2)*r+1 [MOD 3*H] :=
+      (Nat.modEq_iff_dvd' (by omega)).mpr (by rw [Nat.add_sub_cancel]; exact ⟨W*H*r,by ring⟩)
+    rw [hz] at hh
+    simpa using hh.trans (hp.mul_right z)
+  obtain ⟨u,rfl⟩ := (Nat.modEq_iff_exists_eq_add hz1).mp hm
+  obtain ⟨a,ha⟩ := hd
+  rw [mul_assoc] at ha
+  obtain ⟨L,hl,he⟩ := carry ha (by omega) hz
+  have hk := Nat.le_of_dvd (show 0 < W*a by omega) (dvd_mul_right W a)
+  obtain ⟨hL,hb⟩ := small_carry hW (by omega) hH ht (by omega) hl hz
+  exact forbidden_carry hW ha (dvd_mul_right W a) hk ht hr hL hb he
+
+/-- For every odd e = 2m+1 ≥ 9, all exponents j with 3^j dividing p−1
+satisfy 6j < e if a signed factor at e absorbs p³. -/
+theorem factor_height {p m j r : ℕ} (hm : 4 ≤ m) (hp : 1 < p)
+    (heven : 2 ∣ p-1) (hj : 3^j ∣ p-1)
+    (hr : r+1=3^m ∨ r=3^m+1) (hc : p^3 ∣ 3*3^m*r+1) :
+    6*j < 2*m+1 := by
+  by_contra! h
+  let b := m/3+1
+  have hb : 2 ≤ b := by omega
+  have hbm : 2*b ≤ m := by omega
+  have hbj : b ≤ j := by omega
+  obtain ⟨t,ht⟩ := dvd_trans (pow_dvd_pow 3 hbj) hj
+  have hodd : 3^b % 2 = 1 := by
+    simpa [Nat.ModEq] using (show 3 ≡ 1 [MOD 2] by decide).pow b
+  have ht2 : 2 ≤ t := by
+    by_contra! hh
+    rcases (show t=0 ∨ t=1 by omega) with h0|h1
+    · rw [h0,mul_zero] at ht
+      omega
+    · rw [h1,mul_one] at ht
+      omega
+  have hH : 4 ≤ 3^b := by
+    exact le_trans (by decide : 4 ≤ 3^2) (Nat.pow_le_pow_right (by decide) hb)
+  have hd : 3*3^(m-2*b) ∣ 3^b := by
+    rw [← pow_succ']
+    exact pow_dvd_pow 3 (by omega)
+  have hx : 3^m = 3^(m-2*b)*(3^b)^2 := by
+    rw [← pow_mul, ← pow_add, Nat.mul_comm b 2, Nat.sub_add_cancel hbm]
+  rw [hx] at hr hc
+  rw [show p=1+t*3^b by rw [mul_comm t]; omega] at hc
+  exact forbidden_progression (by positivity) hH hd ht2 hr hc
+
+/-- The cubic congruence in base three excludes every order 6e for odd e ≥ 9
+whenever 3^j divides p−1 and e ≤ 6j. -/
+theorem order_height {p m j : ℕ} (hp : p.Prime) (hm : 4 ≤ m)
     (hd : 6*(2*m+1) ∣ p-1) (ho : ExactOrder p (6*(2*m+1)))
-    (hw : 3^(p-1) ≡ 1 [MOD p^3]) (hj : 0 < j) (hjm : j ≤ m)
-    (hjp : 2*3^j ∣ p-1) :
-    ∃ r z : ℕ, (r+1=3^m ∨ r=3^m+1) ∧ 3*3^m*r+1 = p^3*z ∧
-      z ≡ 1 [MOD 6*3^j] ∧ 6*3^j+1 ≤ z := by
+    (hw : 3^(p-1) ≡ 1 [MOD p^3]) (hj : 3^j ∣ p-1) :
+    6*j < 2*m+1 := by
   have hp7 : 7 ≤ p := by
     have := Nat.le_of_dvd (show 0 < p-1 by have := hp.two_le; omega) hd
     omega
-  have hx : 3 ≤ 3^m := by simpa using Nat.pow_le_pow_right (by decide : 0 < 3) hm
-  obtain ⟨r,hr,z,hz⟩ := select hp hp7 rfl hx
+  have hx : 3 ≤ 3^m := by
+    simpa using Nat.pow_le_pow_right (by decide : 0 < 3) (show 1 ≤ m by omega)
+  obtain ⟨r,hr,hc⟩ := select hp hp7 rfl hx
     (by rw [pow_succ', Nat.mul_comm 2 m, pow_mul]) hd ho hw
-  have hd3 : 3 ∣ 2*3^j := dvd_mul_of_dvd_right (dvd_pow_self _ hj.ne') _
-  have hdx : 2*3^j ∣ 3^m*r := by
-    rw [mul_comm 2]
-    exact mul_dvd_mul (pow_dvd_pow _ hjm) (by have := odd_three m; omega)
-  exact ⟨r,z,hr,hz,by
-    simpa [← mul_assoc] using residual rfl hx hr hp.one_le hjp hd3 hdx hz⟩
-
-private theorem power_bound {k : ℕ} (hk : 2 ≤ k) : 2*(k+1)+1 ≤ 3^k := by
-  induction k, hk using Nat.le_induction with
-  | base => decide
-  | succ k _ ih => rw [pow_succ]; omega
-
-/-- For d=6·3^k with k≥2 the selected factor has a remaining cofactor at least 3d+1. -/
-theorem prime_power_bound {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ k)
-    (hd : 6*3^k ∣ p-1) (ho : ExactOrder p (6*3^k))
-    (hw : 3^(p-1) ≡ 1 [MOD p^3]) :
-    (18*3^k+1)*p^3 ≤ 3^(3^k)+3^((3^k+1)/2)+1 := by
-  let m := 3^k/2
-  have hm : k+1 ≤ m := by have := power_bound hk; omega
-  have he : 3^k=2*m+1 := by have := odd_three k; omega
-  obtain ⟨r,z,hr,hz,_,hle⟩ := cofactor hp (by omega : 0 < m)
-    (by rwa [← he]) (by rwa [← he]) hw (Nat.succ_pos k) hm
-    (by rwa [pow_succ', ← mul_assoc])
-  rw [pow_succ', ← mul_assoc] at hle
-  have hA : 3^(3^k)+3^((3^k+1)/2)+1 = 3*3^m*(3^m+1)+1 := by
-    rw [show (3^k+1)/2 = m+1 by omega, he, pow_succ', Nat.mul_comm 2 m, pow_mul, pow_succ']
-    ring
-  exact calc
-    (18*3^k+1)*p^3 ≤ z*p^3 := Nat.mul_le_mul_right _ hle
-    _ = 3*3^m*r+1 := by rw [mul_comm, ← hz]
-    _ ≤ 3*3^m*(3^m+1)+1 := Nat.add_le_add_right (Nat.mul_le_mul_left _ (by omega)) _
-    _ = _ := hA.symm
+  exact factor_height hm hp.one_lt
+    (dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 6) _) hd) hj hr hc
 
 end SplitThree

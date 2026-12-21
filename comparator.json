@@ -2,10 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "SplitThree.no_cube",
-    "SplitThree.residual",
-    "SplitThree.cofactor",
-    "SplitThree.prime_power_bound"
+    "SplitThree.forbidden_progression",
+    "SplitThree.factor_height",
+    "SplitThree.order_height"
   ],
   "permitted_axioms": [
     "propext",

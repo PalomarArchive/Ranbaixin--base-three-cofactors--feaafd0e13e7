@@ -1,14 +1,11 @@
 version: "v0.4"
 project:
-  name: "A cofactor bound for a cubic congruence in base three"
+  name: "A valuation obstruction for a cubic congruence in base three"
   description: >-
-    For a prime p with 3^(p−1) congruent to 1 modulo p³, let d be the
-    multiplicative order of 3 modulo p. If d=6·3^k with k at least 2 and
-    e=3^k, then (3d+1)p³ ≤ 3^e+3^((e+1)/2)+1. More generally, at order
-    6(2m+1) with m positive, one of the two full Aurifeuillean factors
-    has a cofactor after division by p³ that exceeds 1 and is 1 modulo
-    6·3^j whenever 1 ≤ j ≤ m and 2·3^j divides p−1. We give a direct
-    divisibility proof that both full factors avoid cubes.
+    If a prime p satisfies 3^(p−1) congruent to 1 modulo p³ and the
+    exact order of 3 is 6e for odd e at least 9, then 6v₃(p−1) < e.
+    A divisibility obstruction for general integer progressions yields
+    this restriction via the two full Aurifeuillean factors.
   authors: ["Ranbaixin"]
   responsible_maintainers: ["Ranbaixin"]
   license: "Apache-2.0"
@@ -16,12 +13,12 @@ classification:
   arxiv: ["math.NT"]
   msc2020: ["11A07", "11A41"]
 sources:
-  - title: "A cofactor bound for a cubic congruence in base three"
+  - title: "A valuation obstruction for a cubic congruence in base three"
     type: "original-proof"
     relationship: "other"
     authors: ["Ranbaixin"]
-    location: "PAPER.md, Sections 1 and 2, Theorem 3 and Corollary 4"
-    note: "This project presents the explicit cofactor estimate with its proof. The noncube lemma also follows from the classical exponent-three case of Fermat's last theorem. No priority claim is made for that lemma or for the factorization."
+    location: "PAPER.md, Sections 1 and 2"
+    note: "This work proves an obstruction by two integer carries. No priority claim is made."
   - title: "Can a Mirimanoff prime p satisfy 3^(p−1) ≡ 1 (mod p³)?"
     type: "web discussion"
     relationship: "background"
@@ -29,49 +26,37 @@ sources:
     contributors:
       - name: "Marco Ripà"
         role: "problem proposer"
-    note: "Asks for restrictions on primes satisfying the congruence in base three."
-  - title: "Ruling out an extremely specific class of Wieferich-like primes"
-    type: "web discussion"
-    relationship: "background"
-    location: "https://mathoverflow.net/questions/406297"
-    contributors:
-      - name: "JoshuaZ"
-        role: "problem proposer"
-      - name: "Pace Nielsen"
-        role: "author of the cyclotomic answer"
-    note: "An earlier problem restricts an entire geometric quotient to be a prime power."
-  - title: "Prime orders in progressions, cyclotomic values and generalized Fermat equations"
+    note: "The question asks for restrictions and for existence."
+  - title: "A cofactor bound for a cubic congruence in base three"
     type: "other"
     relationship: "background"
-    authors: ["Santiago Pineda Montoya"]
-    location: "https://hexagonmath.org/pdf/2612.02751v1#page=36"
-    note: "Proposition 8.1 treats primitive parts at orders 2^i r^b with r prime at least 7."
+    authors: ["Ranbaixin"]
+    location: "https://github.com/Ranbaixin/base-three-cofactors/tree/cec26e65b951ad8ac14eabdedc84bd8995593340"
+    note: "Earlier cofactor estimate and shared elementary lemmas in Solution.lean."
 related_formalizations:
+  - id: "https://github.com/Ranbaixin/base-three-cofactors/tree/cec26e65b951ad8ac14eabdedc84bd8995593340"
+    relationship: "other"
+    note: "Reuses cube_lift, geom, cancel, descend, factor, ExactOrder and select. The three compared statements and the two-carry argument are new relative to this version."
   - id: "https://github.com/lefttosolve2/open-math-agents/pull/11606"
     relationship: "other"
-    note: "The catalogue asks for existence of a prime. This development proves necessary conditions for the orders specified here and imports no catalogue code."
+    note: "The catalogue concerns existence. No catalogue code is used."
 status:
-  scope: "The four compared statements are Lemmas 1 and 2, Theorem 3 and Corollary 4 in PAPER.md."
+  scope: "The three compared statements are Theorems 1 to 3 in PAPER.md."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: SplitThree.no_cube
+    - declaration: SplitThree.forbidden_progression
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
-    - declaration: SplitThree.residual
+    - declaration: SplitThree.factor_height
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
-    - declaration: SplitThree.cofactor
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: SplitThree.prime_power_bound
+    - declaration: SplitThree.order_height
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -80,36 +65,31 @@ automation:
   methods:
     - method: "agent"
       framework: "OpenAI Codex"
-      models: ["gpt-6.3-astra"]
+      models: ["GPT-6.3 Astra"]
       tool_setup: "Lean 4.35.0 with pinned Mathlib and local exact integer tests"
   notes: >-
-    The agent developed the elementary argument and the Lean proofs,
-    compared the statements with the cited question and prepared the draft.
+    OpenAI Codex developed the new proof, formalization and paper draft.
+    The earlier shared source lists gpt-6.3-astra for its own development.
 fidelity:
   divergences: >-
-    Existence of such a prime remains unresolved. The two order-based statements
-    take as an explicit hypothesis that the exact order divides p−1. Theorem 3
-    includes smaller cyclotomic layers in both factors when they occur.
-    The last theorem restricts the order to 6 times a power of three.
+    Existence remains open. Theorem 3 explicitly assumes d divides p−1,
+    a consequence of Fermat's theorem. The counts in Section 3 are
+    preliminary integer tests outside the three formal targets.
 review:
-  status: "self-assessed"
-  notes: "The proofs have been checked by Lean and the axiom lists have been inspected."
+  status: "agent-reviewed"
+  notes: "Separate Codex sessions prepared and checked this version. The checking session compared the three statements to the paper, recomputed the integer counts and replayed all three targets using six kernels. This review was automated."
 alignment:
   namespace: "SplitThree"
   statements:
-    - source: "PAPER.md, Lemma 1"
-      lean: "SplitThree.no_cube"
+    - source: "PAPER.md, Theorem 1"
+      lean: "SplitThree.forbidden_progression"
       module: "Solution"
       status: "proved"
-    - source: "PAPER.md, Lemma 2"
-      lean: "SplitThree.residual"
+    - source: "PAPER.md, Theorem 2"
+      lean: "SplitThree.factor_height"
       module: "Solution"
       status: "proved"
     - source: "PAPER.md, Theorem 3"
-      lean: "SplitThree.cofactor"
-      module: "Solution"
-      status: "proved"
-    - source: "PAPER.md, Corollary 4"
-      lean: "SplitThree.prime_power_bound"
+      lean: "SplitThree.order_height"
       module: "Solution"
       status: "proved"
